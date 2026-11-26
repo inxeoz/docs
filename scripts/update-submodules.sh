@@ -12,7 +12,7 @@ clone_if_missing() {
   fi
 }
 
-clone_if_missing content git@github.com:inxeoz/source.git
+clone_if_missing content git@github.com:inxeoz/source-docs.git
 clone_if_missing themes/spaceboy git@github.com:inxeoz/spaceboy.git
 
 git -C content fetch origin
