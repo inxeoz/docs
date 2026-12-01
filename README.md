@@ -105,10 +105,10 @@ Expected: the line or state that shows success.
 
 ## Repo map
 
-- `content/`: submodule `inxeoz/source`. Commit content there first, then bump the
-  submodule pointer in this repo.
-- `themes/spaceboy/`: theme submodule. Theme changes go in that repo, then bump the
-  pointer here.
+- `content/`: site content (formerly the `inxeoz/source` submodule). Edit and
+  commit it directly in this repo.
+- `themes/spaceboy/`: theme (formerly a submodule). Theme changes go directly in
+  this repo.
 - `data/katex-cache.json` and `static/mermaid-cache/`: generated caches. They are
   committed. Rebuild them after you add math or a diagram.
 - `public/`: built output. Do not edit.
