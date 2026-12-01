@@ -1,0 +1,55 @@
+{{ $pages := .Pages }}
+{{ if and (not $pages) .Data }}
+  {{ $pages = (where .Data.Pages "Type" "in" site.Params.mainSections) }}
+{{ end }}
+{{ with $pages.GroupByDate "2006" }}
+<div class="posts-grid" data-testid="posts-grid">
+  {{ range . }}
+  <div class="year-section" data-testid="year-section-{{ .Key }}">
+    <h2 class="post-year" data-testid="post-year-{{ .Key }}">{{ .Key }}</h2>
+    <div class="posts-container" data-testid="posts-container-{{ .Key }}">
+      {{ range .Pages }}
+      {{ $catThumb := "" }}{{ $listThumb := "" }}
+      {{ $thumb := .Param "thumbnail" }}
+      {{ if $thumb }}
+        {{ $t := $thumb }}
+        {{ with .Resources.GetMatch $t }}{{ $t = .RelPermalink }}{{ else }}{{ if and (not (hasPrefix $t "/")) (not (hasPrefix $t "http")) }}{{ $t = printf "%s%s" .RelPermalink $t }}{{ end }}{{ end }}
+        {{ if .Param "showThumbnailInCatalog" }}{{ $catThumb = $t }}{{ end }}
+        {{ if .Param "showThumbnailInList" }}{{ $listThumb = $t }}{{ end }}
+      {{ else if or (.Param "showThumbnailInCatalog") (.Param "showThumbnailInList") }}
+        {{ $imgMatch := findRE `!\[.*?\]\(.*?\)` .RawContent 1 }}
+        {{ if $imgMatch }}
+          {{ $url := index $imgMatch 0 }}
+          {{ $url = replaceRE `^!\[.*?\]\(` "" $url }}
+          {{ $u := replaceRE `\)\s*$` "" $url }}
+          {{ $u = replaceRE `\s+.*$` "" $u }}
+          {{ with .Resources.GetMatch $u }}{{ $u = .RelPermalink }}{{ else }}{{ if and (ne $u "") (not (hasPrefix $u "/")) (not (hasPrefix $u "http")) }}{{ $u = printf "%s%s" .RelPermalink $u }}{{ end }}{{ end }}
+          {{ if .Param "showThumbnailInCatalog" }}{{ $catThumb = $u }}{{ end }}
+          {{ if .Param "showThumbnailInList" }}{{ $listThumb = $u }}{{ end }}
+        {{ end }}
+      {{ end }}
+      <article class="post-card{{ if $catThumb }} has-thumbnail{{ end }}"{{ if $catThumb }} style="background-image:url('{{ $catThumb }}')"{{ end }} data-testid="post-card">
+        {{ if $listThumb }}<div class="post-list-thumb"><img src="{{ $listThumb }}" alt="" loading="lazy"></div>{{ end }}
+        <div class="post-card-content" data-testid="post-card-content">
+          {{ $excerpt := .Summary | plainify }}
+          {{ if not $excerpt }}
+            {{ $excerpt = .Content | plainify }}
+          {{ end }}
+          <span class="post-date" data-testid="post-card-date">{{ .Date.Format "Jan 02" }}</span>
+          <h3><a href="{{ .RelPermalink }}" class="post-title-link" title="Read more: {{ $excerpt | truncate 100 }}" data-testid="post-title-link">{{ .Title }}</a></h3>
+          <a href="{{ .RelPermalink }}" class="post-excerpt post-excerpt-link" data-testid="post-excerpt">{{ $excerpt | truncate 150 }}</a>
+          {{ if and $.IsHome $.Site.Params.showCategories }}
+          <div class="post-categories" data-testid="post-categories">
+            {{ range .Params.categories }}
+            <a href="{{ (printf "categories/%s/" (. | urlize)) | relLangURL }}" class="post-category" data-testid="post-category">{{ . }}</a>
+            {{ end }}
+          </div>
+          {{ end }}
+        </div>
+      </article>
+      {{ end }}
+    </div>
+  </div>
+  {{ end }}
+</div>
+{{ end }}

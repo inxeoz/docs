@@ -1,0 +1,5 @@
+<blockquote class="epigraph">
+  {{ .Inner | markdownify }}
+  {{- with .Get "author" }}<footer class="epigraph-footer" data-testid="epigraph-footer">— {{ . }}{{ with $.Get "source" }}, <cite>{{ . }}</cite>{{ end }}</footer>{{- end }}
+  {{- if and (not (.Get "author")) (.Get "source") }}<footer class="epigraph-footer" data-testid="epigraph-footer-source"><cite>{{ .Get "source" }}</cite></footer>{{- end }}
+</blockquote>

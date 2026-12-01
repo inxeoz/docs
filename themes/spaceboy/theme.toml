@@ -1,0 +1,6 @@
+features = ["blog"]
+license = "MIT + Visible Attribution"
+min_version = "0.132.0"
+name = "spaceboy"
+description = "Minimal Hugo blog with binary light/dark mode, pre-rendered Mermaid/KaTeX, and multiple view modes."
+author = "Purushottam Singram"

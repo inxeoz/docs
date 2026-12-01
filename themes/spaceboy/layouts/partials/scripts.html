@@ -1,0 +1,31 @@
+<script>
+window.__SPACEBOY__ = {
+  enableCopyCode: {{ ne .Site.Params.enableCopyCode false }},
+  legacyMode: {{ .Site.Params.legacyMode | default false }},
+  lazyImage: {{ and .Site.Params.lazyImage (not .IsHome) }},
+  enableSearch: {{ ne .Site.Params.enableSearch false }},
+  enableTableResize: {{ ne .Site.Params.enableTableResize false }},
+  fuseJSLocal: {{ default "" .Site.Params.fuseJSLocal | jsonify | safeJS }},
+  fuseJSCDN: {{ default "https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js" .Site.Params.fuseJSCDN | jsonify | safeJS }},
+  fuseJSCDNIntegrity: {{ default "" .Site.Params.fuseJSCDNIntegrity | jsonify | safeJS }},
+  staticPrefix: "{{ default "" .Site.Params.staticPrefix }}"
+};
+</script>
+
+{{ $lazyload := resources.Get "js/lazyload.js" }}
+{{ $features := resources.Get "js/features.js" }}
+{{ $theme := resources.Get "js/theme.js" }}
+{{ $core := slice $lazyload $features $theme | resources.Concat "js/theme-core.js" | minify | fingerprint }}
+<script src="{{ $core.RelPermalink }}" integrity="{{ $core.Data.Integrity }}" defer></script>
+
+{{- /* toc.js on pages that have headings (for mobile TOC toggle + desktop TOC sync) */ -}}
+{{- if .TableOfContents }}
+{{ $toc := resources.Get "js/toc.js" | minify | fingerprint }}
+<script src="{{ $toc.RelPermalink }}" integrity="{{ $toc.Data.Integrity }}" defer></script>
+{{- end }}
+
+{{- /* toc-resize.js on pages with ToC for resizable sidebars */ -}}
+{{- if (.Store.Get "showToc") | default false }}
+{{ $resize := resources.Get "js/toc-resize.js" | minify | fingerprint }}
+<script src="{{ $resize.RelPermalink }}" integrity="{{ $resize.Data.Integrity }}" defer></script>
+{{- end }}

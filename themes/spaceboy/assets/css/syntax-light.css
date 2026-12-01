@@ -1,0 +1,51 @@
+/* Syntax highlighting — token rules use CSS variables defined in index.css.
+   Light/dark colors come from --syn-* vars, defined per theme in index.css. */
+
+.bg { color: var(--syn-text); background-color: var(--syn-bg); }
+.chroma { color: var(--syn-text); background-color: var(--syn-bg); -webkit-text-size-adjust: none; }
+.chroma .err { color: var(--syn-builtin) }
+.chroma .lnlinks { outline: none; text-decoration: none; color: inherit }
+.chroma .lntd { vertical-align: top; padding: 0; margin: 0; border: 0; }
+.chroma .lntable { border-spacing: 0; padding: 0; margin: 0; border: 0; }
+.chroma .hl { background-color: var(--syn-line-hl) }
+.chroma .lnt { white-space: pre; -webkit-user-select: none; user-select: none; margin-right: 0.4em; padding: 0 0.4em; color: var(--syn-comment) }
+.chroma .ln  { white-space: pre; -webkit-user-select: none; user-select: none; margin-right: 0.4em; padding: 0 0.4em; color: var(--syn-comment) }
+.chroma .line { display: flex; }
+/* Keywords */
+.chroma .k,  .chroma .kc, .chroma .kd, .chroma .kn,
+.chroma .kp, .chroma .kr                              { color: var(--syn-keyword) }
+.chroma .kt                                           { color: var(--syn-type) }
+/* Names */
+.chroma .na                                           { color: var(--syn-func) }
+.chroma .nc                                           { color: var(--syn-type) }
+.chroma .no, .chroma .nd                              { color: var(--syn-const) }
+.chroma .nn, .chroma .nx, .chroma .n                  { color: var(--syn-text) }
+.chroma .nt, .chroma .nl                              { color: var(--syn-keyword) }
+.chroma .nb, .chroma .nv, .chroma .vc,
+.chroma .vg, .chroma .vi, .chroma .vm                 { color: var(--syn-builtin) }
+.chroma .nf, .chroma .fm                              { color: var(--syn-func) }
+/* Strings */
+.chroma .s,  .chroma .sa, .chroma .sb, .chroma .sc,
+.chroma .dl, .chroma .sd, .chroma .s2, .chroma .se,
+.chroma .sh, .chroma .si, .chroma .sx, .chroma .sr,
+.chroma .s1, .chroma .ss                              { color: var(--syn-string) }
+/* Numbers */
+.chroma .m,  .chroma .mb, .chroma .mf, .chroma .mh,
+.chroma .mi, .chroma .il, .chroma .mo                 { color: var(--syn-const) }
+/* Operators */
+.chroma .o,  .chroma .ow                              { color: var(--syn-keyword) }
+/* Punctuation */
+.chroma .p                                            { color: var(--syn-text) }
+/* Comments */
+.chroma .c,  .chroma .ch, .chroma .cm, .chroma .c1,
+.chroma .cs, .chroma .cp, .chroma .cpf                { color: var(--syn-comment) }
+/* Generic */
+.chroma .gd                                           { color: var(--syn-builtin) }
+.chroma .ge                                           { font-style: italic }
+.chroma .gi                                           { color: var(--syn-string) }
+.chroma .go                                           { color: var(--syn-comment) }
+.chroma .gs                                           { font-weight: bold }
+.chroma .gu                                           { font-weight: bold }
+.chroma .gl                                           { text-decoration: underline }
+/* Text / Whitespace */
+.chroma .w, .chroma .x                                { color: var(--syn-text) }

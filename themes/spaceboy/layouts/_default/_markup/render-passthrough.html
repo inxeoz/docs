@@ -1,0 +1,10 @@
+{{- $source := trim .Inner "\n\r\t " -}}
+{{- $key := printf "%s:%s" .Type $source | sha256 -}}
+{{- $katexData := site.Data }}
+{{- $html := index (index $katexData "katex-cache") $key -}}
+{{- if $html -}}
+  {{- $html | safeHTML -}}
+{{- else -}}
+  {{- if eq .Type "block" -}}<div class="katex-block katex-fallback"><code>{{ $source }}</code></div>
+  {{- else -}}<span class="katex-inline-fallback">{{ $source }}</span>{{- end -}}
+{{- end -}}

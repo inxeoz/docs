@@ -1,0 +1,23 @@
+{{- $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections -}}
+{{- $pages = where $pages "Params.noSearch" "!=" true -}}
+[
+{{- range $i, $p := $pages -}}
+{{- if $i }},{{ end }}
+{
+  "title":      {{ $p.Title | jsonify }},
+  "url":        {{ $p.RelPermalink | jsonify }},
+  "date":       {{ $p.Date.Format "2006-01-02" | jsonify }},
+  "tags":       {{ $p.Params.tags | default slice | jsonify }},
+  "categories": {{ $p.Params.categories | default slice | jsonify }},
+  "summary":    {{ $p.Summary | plainify | truncate 200 | htmlUnescape | replaceRE "[\u200b\u200c\u200d\u2060]" "" | jsonify }},
+  "imageAlts":  [
+    {{- $alts := slice -}}
+    {{- range findRE `!\[[^\]]+\]` $p.RawContent -}}
+      {{- $alt := . | replaceRE `^!\[` "" | replaceRE `\]$` "" -}}
+      {{- if $alt -}}{{- $alts = $alts | append $alt -}}{{- end -}}
+    {{- end -}}
+    {{- range $j, $a := $alts -}}{{- if $j }},{{ end }}{{ $a | jsonify }}{{- end -}}
+  ]
+}
+{{- end }}
+]

@@ -1,0 +1,4 @@
+<div class="callout callout-warning" role="status">
+  <div class="callout-title">{{ with .Get "title" }}{{ . }}{{ else }}Warning{{ end }}</div>
+  <div class="callout-body">{{ .Inner | markdownify }}</div>
+</div>

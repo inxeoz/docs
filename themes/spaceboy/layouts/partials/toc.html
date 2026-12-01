@@ -1,0 +1,8 @@
+{{ if and .TableOfContents }}
+<div class="toc-container" data-testid="toc-container">
+  <div class="toc-header" data-testid="toc-header">Contents</div>
+  <nav class="toc-nav" id="toc-nav" data-testid="toc-nav">
+    {{ .TableOfContents }}
+  </nav>
+</div>
+{{ end }}

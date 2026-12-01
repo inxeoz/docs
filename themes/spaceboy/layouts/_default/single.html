@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Lang }}" prefix="og: http://ogp.me/ns#">
+{{ partial "head.html" . }}
+
+<body class="post-page">
+  {{ $viewMode := .Param "viewMode" }}
+  {{ $d := dict }}
+  {{ if eq $viewMode "goofy" }}
+    {{ $d = dict "dropCap" true "justify" true "noMeta" true "hideFooter" true "showReadingTime" false "showLastModified" false }}
+  {{ else if eq $viewMode "docs" }}
+    {{ $d = dict "numberedHeadings" true "showReadingTime" true "progressBar" true }}
+  {{ else if eq $viewMode "poem" }}
+    {{ $d = dict "noMeta" true "hideFooter" true }}
+  {{ else if eq $viewMode "minimal" }}
+    {{ $d = dict "noMeta" true "hideFooter" true }}
+  {{ end }}
+
+  {{ $progressBar      := .Param "progressBar"       | default (index $d "progressBar")       | default false }}
+  {{ $showTOC          := .Params.showToc             | default (index $d "showToc")           | default false }}
+  {{ $noMeta           := .Param "noMeta"             | default (index $d "noMeta")            | default false }}
+  {{ $hideFooter       := .Param "hideFooter"         | default (index $d "hideFooter")        | default false }}
+
+  {{- /* Granular section toggles — beat noMeta/hideFooter when explicitly set */ -}}
+  {{- $showDate         := (not $noMeta) -}}{{- if ne .Params.showDate nil }}{{ $showDate         = .Params.showDate }}{{ end -}}
+  {{- $showAuthor       := (not $noMeta) -}}{{- if ne .Params.showAuthor nil }}{{ $showAuthor       = .Params.showAuthor }}{{ end -}}
+  {{- $showWordCount    := (not $noMeta) -}}{{- if ne .Params.showWordCount nil }}{{ $showWordCount    = .Params.showWordCount }}{{ end -}}
+  {{- $showTags         := (not $hideFooter) -}}{{- if ne .Params.showTags nil }}{{ $showTags         = .Params.showTags }}{{ end -}}
+  {{- $showShare        := (not $hideFooter) -}}{{- if ne .Params.showShare nil }}{{ $showShare        = .Params.showShare }}{{ end -}}
+  {{- $showRelatedPosts := (not $hideFooter) -}}{{- if ne .Params.showRelatedPosts nil }}{{ $showRelatedPosts = .Params.showRelatedPosts }}{{ end -}}
+  {{- $showPostNav      := (not $hideFooter) -}}{{- if ne .Params.showPostNav nil }}{{ $showPostNav      = .Params.showPostNav }}{{ end -}}
+  {{- $showComments     := (not $hideFooter) -}}{{- if ne .Params.showComments nil }}{{ $showComments     = .Params.showComments }}{{ end -}}
+
+  {{ $opts := dict
+      "dropCap"          (.Param "dropCap"          | default (index $d "dropCap")          | default false)
+      "numberedHeadings" (.Param "numberedHeadings" | default (index $d "numberedHeadings") | default false)
+      "justify"          (.Param "justify"          | default (index $d "justify")          | default false)
+      "imageFullBleed"   (.Param "imageFullBleed"   | default (index $d "imageFullBleed")   | default false)
+      "showReadingTime"  (.Param "showReadingTime"  | default (index $d "showReadingTime")  | default .Site.Params.showReadingTime)
+      "showLastModified" (.Param "showLastModified" | default (index $d "showLastModified") | default false)
+      "showTOC"          $showTOC
+      "showDate"         $showDate
+      "showAuthor"       $showAuthor
+      "showWordCount"    $showWordCount
+      "showTags"         $showTags
+      "showShare"        $showShare
+      "showRelatedPosts" $showRelatedPosts
+      "showPostNav"      $showPostNav
+      "showComments"     $showComments
+  }}
+
+  {{- if $progressBar }}
+  <div id="progress-bar" class="progress-bar" aria-hidden="true"></div>
+  {{- end }}
+
+  {{ partial "header.html" . }}
+
+  {{ if $showTOC }}
+  <div class="page" data-testid="page-toc-layout">
+    <aside class="toc-left" id="toc-left-sidebar" data-testid="toc-left-sidebar">
+      {{ partial "toc-main.html" . }}
+      <div class="toc-resize-handle" data-edge="right" data-testid="toc-resize-handle-right" aria-hidden="true"></div>
+    </aside>
+
+    <div class="main-content-wrapper" data-testid="main-content-wrapper">
+  {{ end }}
+      <div class="container" data-testid="post-container">
+        <div class="main-content-section" data-testid="post-content-section">
+          <main id="main-content" data-testid="post-main">
+            {{ partial "post-article.html" (dict "ctx" . "opts" $opts) }}
+          </main>
+          {{ partial "footer.html" . }}
+        </div>
+      </div>
+  {{ if $showTOC }}
+    </div>
+
+    <aside class="toc-right" id="toc-right-sidebar" data-testid="toc-right-sidebar">
+      <div class="toc-resize-handle" data-edge="left" data-testid="toc-resize-handle-left" aria-hidden="true"></div>
+      {{ partial "toc-sub.html" . }}
+    </aside>
+  </div>
+  {{ end }}
+
+  {{ .Store.Set "showToc" $showTOC }}
+  {{ partial "scripts.html" . }}
+  {{ if .Site.Params.extraBody }}{{ .Site.Params.extraBody | safeHTML }}{{ end }}
+  {{- with .Param "customJS" }}<script>{{ . | safeJS }}</script>{{ end -}}
+
+</body>
+</html>

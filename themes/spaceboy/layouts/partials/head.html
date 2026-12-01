@@ -1,0 +1,201 @@
+<head>
+  <meta charset="utf-8" />
+  <script>try{document.documentElement.setAttribute('data-theme',sessionStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));if(sessionStorage.getItem('layout')!=='card')document.documentElement.classList.add('list-layout');if(sessionStorage.getItem('toc')==='hide')document.documentElement.classList.add('toc-hidden')}catch(e){}</script>
+  {{ hugo.Generator }}
+
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="HandheldFriendly" content="True" />
+  <meta name="MobileOptimized" content="320" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="author" content="{{ .Site.Params.author.name }}" />
+  <meta property="og:url" content="{{ .Permalink }}" />
+  <link rel="canonical" href="{{ .Permalink }}" />
+
+  {{- if .Site.Params.staticPrefix -}}
+  <link rel="dns-prefetch" href="{{ .Site.Params.staticPrefix }}" />
+  {{- end -}}
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap"></noscript>
+  {{- if .Site.Params.favicon -}}
+  <link rel="apple-touch-icon" href="{{ .Site.Params.favicon }}" />
+  <link rel="icon" href="{{ .Site.Params.favicon }}" />
+  <link rel="shortcut icon" href="{{ .Site.Params.favicon }}" />
+  {{- end -}}
+  <link rel="alternate" type="application/rss+xml" href="{{ .Site.Params.staticPrefix }}{{ "index.xml" | relURL }}" title="{{ .Site.Title }}" />
+
+{{ $cssFiles := slice "css/index.css" }}
+
+{{- /* JetBrains Mono: loaded for code blocks (--font-mono) on all pages */ -}}
+{{ $fontNormal := resources.Get "fonts/JetBrainsMono-normal.woff2" | resources.Copy "fonts/JetBrainsMono-normal.woff2" }}
+{{ $fontItalic := resources.Get "fonts/JetBrainsMono-italic.woff2" | resources.Copy "fonts/JetBrainsMono-italic.woff2" }}
+<link rel="preload" href="{{ $fontNormal.RelPermalink }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ $fontItalic.RelPermalink }}" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:300 700;font-display:swap;src:url("{{ $fontNormal.RelPermalink }}")format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:italic;font-weight:300 700;font-display:swap;src:url("{{ $fontItalic.RelPermalink }}")format("woff2")}
+</style>
+
+{{ range .Site.Params.extraCSSFiles }}
+  {{ $cssFiles = $cssFiles | append . }}
+{{ end }}
+{{ $css := slice }}
+{{ range $cssFiles }}
+  {{ with resources.Get . }}
+    {{ $css = $css | append . }}
+  {{ end }}
+{{ end }}
+{{ with $css | resources.Concat "css/bundle.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{ end }}
+
+{{- /* Syntax highlighting — loaded non-blocking */ -}}
+{{- $synLight := resources.Get "css/syntax-light.css" -}}
+{{- $synDark := resources.Get "css/syntax-dark.css" -}}
+{{- $syntax := slice $synLight $synDark | resources.Concat "css/syntax.css" | minify -}}
+<link rel="stylesheet" href="{{ $syntax.RelPermalink }}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="{{ $syntax.RelPermalink }}"></noscript>
+
+
+  {{ $needsKaTeX := and .IsPage (or (.HasShortcode "katex") (findRE `\$\$[\s\S]*\$\$` .RawContent) (findRE `\$[^$\n]*\\[a-zA-Z]{2,}[^$\n]*\$` .RawContent) (findRE `\$[^$\n]*[\^_][^$\n]*\$` .RawContent) (findRE `\\\[[\s\S]*?\\\]` .RawContent) (findRE `\\\([^\n]*?\\\)` .RawContent)) }}
+  {{ $enableCDNFallback := ne .Site.Params.enableCDNFallback false }}
+  {{- if and $enableCDNFallback $needsKaTeX }}
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  {{- end }}
+  {{ $katexCSSLocal := default .Site.Params.katexCSSLocal .Site.Params.katexCSS }}
+  {{ $katexCSSCDN := default "https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" .Site.Params.katexCSSCDN }}
+  {{ if $needsKaTeX }}
+  {{ $katexCSSFinal := $katexCSSCDN }}
+  {{ if and $enableCDNFallback $katexCSSLocal (ne $katexCSSLocal $katexCSSCDN) }}
+    {{ $katexCSSFinal = $katexCSSLocal }}
+  {{ end }}
+  <link rel="stylesheet" href="{{ $katexCSSFinal }}" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="{{ $katexCSSFinal }}"></noscript>
+  {{ end }}
+
+  {{- $metaDesc := .Site.Params.description | plainify | truncate 155 -}}
+  {{- if not .IsHome -}}{{- $metaDesc = ((.Description | plainify | truncate 155) | default (.Summary | plainify | truncate 155)) -}}{{- end -}}
+
+  {{- $ogImage := "" -}}
+  {{- with .Params.coverImage -}}{{- $ogImage = . | absURL -}}{{- end -}}
+  {{- if not $ogImage -}}{{- with .Params.album -}}{{- $ogImage = . | absURL -}}{{- end -}}{{- end -}}
+  {{- if not $ogImage -}}{{- with .Site.Params.ogImage -}}{{- $ogImage = . | absURL -}}{{- end -}}{{- end -}}
+
+  {{- if .IsHome -}}
+  <title>{{ .Site.Title }}</title>
+  <meta property="og:title" content="{{ .Site.Title }}" />
+  <meta property="og:type" content="website" />
+  {{- else -}}
+  <title>{{ .Title }}{{ with .Site.Title }} · {{ . }}{{ end }}</title>
+  <meta property="og:title" content="{{ .Title }}" />
+  <meta property="og:type" content="article" />
+  {{- end }}
+  <meta name="description" content="{{ $metaDesc }}" />
+  <meta property="og:description" content="{{ $metaDesc }}" />
+  <meta property="og:locale" content="{{ .Site.Language.Lang }}" />
+  <meta property="og:site_name" content="{{ .Site.Title }}" />
+  {{- with $ogImage -}}
+  <meta property="og:image" content="{{ . }}" />
+  {{- end -}}
+  {{- if and .IsPage (in .Site.Params.mainSections .Type) -}}
+  <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}" />
+  {{- if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") -}}
+  <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}" />
+  {{- end -}}
+  {{- with .Site.Params.author.name -}}
+  <meta property="article:author" content="{{ . }}" />
+  {{- end -}}
+  {{- range .Params.tags -}}
+  <meta property="article:tag" content="{{ . }}" />
+  {{- end -}}
+  {{- end -}}
+
+  {{ partial "seo" . }}
+
+
+  {{- $viewMode := .Param "viewMode" -}}
+  {{- $layoutModes := slice "goofy" "docs" "poem" "minimal" -}}
+  {{- if and $viewMode (in $layoutModes $viewMode) }}
+  <style>:root{
+  {{- if eq $viewMode "goofy" }}
+    --font-size-base:clamp(1.2rem,3.5vw,1.5rem);
+    --line-height-body:2.1;
+    --content-max-width:clamp(320px,95vw,880px);
+    --letter-spacing-normal:0.005em;
+  {{- else if eq $viewMode "docs" }}
+    --code-max-height:48rem;
+  {{- else if eq $viewMode "poem" }}
+    --font-size-base:clamp(1.1rem,3vw,1.25rem);
+    --line-height-body:2.2;
+    --content-max-width:clamp(320px,95vw,680px);
+    --letter-spacing-normal:0.02em;
+  {{- else if eq $viewMode "minimal" }}
+    --content-max-width:clamp(320px,95vw,calc((1200px + 100vw)/2));
+  {{- end }}
+  }
+  {{- if eq $viewMode "goofy" }}
+  .post-content{font-size:var(--font-size-base);line-height:var(--line-height-body);font-weight:400}
+  .post-meta,.post-tags,.related-content,.related-posts,.post-comments,.post-ads,.site-footer{display:none!important}
+  .site-header-container{position:static!important}
+  main{padding:2rem 0}
+  .post-title{font-size:clamp(2rem,6vw,3rem)!important;margin-bottom:0.5rem}
+  .post-header{margin-bottom:2.5rem}
+  @media(max-width:640px){.post-title{font-size:1.6rem!important}}
+  {{- end }}
+  {{- if eq $viewMode "minimal" }}
+  .site-footer{display:none!important}
+  {{- end }}
+  {{- if eq $viewMode "docs" }}
+  @media(max-width:768px){:root{--code-max-height:26rem}}
+  @media(max-width:480px){:root{--code-max-height:18rem}}
+  {{- end }}
+  {{- if eq $viewMode "poem" }}
+  .post-content{font-size:var(--font-size-base);line-height:var(--line-height-body);text-align:center}
+  {{- end }}
+  </style>
+  {{- end }}
+
+  {{- /* ── Per-param overrides (beat viewMode) ── */ -}}
+  {{- with .Param "hrStyle" }}
+  <style>:root{--hr-width:{{ if eq . "full" }}100%{{ else if eq . "small" }}4em{{ else }}{{ . }}{{ end }};}</style>
+  {{- end }}
+
+  {{- $font := .Params.font }}
+  {{- if eq $font "serif" }}
+  <style>:root{--font-body:Georgia,"Charter","Palatino Linotype","Book Antiqua",serif;--letter-spacing-normal:0.01em;--line-height-body:1.9;}</style>
+  {{- else if eq $font "sans" }}
+  <style>:root{--font-body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--letter-spacing-normal:-0.01em;}</style>
+  {{- else if eq $font "mono" }}
+  <style>:root{--font-body:"JetBrains Mono","Fira Code",monospace;}</style>
+  {{- else if $font }}
+  <style>:root{--font-body:{{ $font }};}</style>
+  {{- end }}
+
+  {{- with .Param "contentWidth" }}
+  <style>:root{--content-max-width:{{ if eq . "normal" }}clamp(320px,95vw,1200px){{ else if eq . "wide" }}clamp(320px,95vw,calc((1200px + 100vw)/2)){{ else if eq . "full" }}100%{{ else }}{{ . | safeCSS }}{{ end }};}</style>
+  {{- end }}
+
+  {{- with .Param "codeMaxHeight" }}
+  <style>:root{--code-max-height:{{ . | safeCSS }};}</style>
+  {{- end }}
+
+  <noscript>
+    <style>
+      .toggle-group { display: none !important; }
+      .copy-code-btn { display: none !important; }
+      .post-content pre { max-height: none !important; }
+    </style>
+  </noscript>
+
+  {{ template "_internal/google_analytics.html" .}}
+  {{ if ne .Site.Params.TwitterCards false }}{{ template "_internal/twitter_cards.html" .}}{{ end }}
+  {{ .Site.Params.extraHead | safeHTML }}
+  {{- with .Param "customHead" }}{{ . | safeHTML }}{{ end -}}
+  {{- $noindex := .Param "noindex" -}}
+  {{- if and (eq $viewMode "minimal") (not (isset .Params "noindex")) }}{{ $noindex = true }}{{ end -}}
+  {{- if $noindex }}<meta name="robots" content="noindex">{{ end -}}
+  {{- with .Param "customCSS" }}<style>{{ . | safeCSS }}</style>{{ end -}}
+
+</head>

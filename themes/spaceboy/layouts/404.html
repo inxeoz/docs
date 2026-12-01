@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Lang }}" prefix="og: http://ogp.me/ns#">
+{{ partial "head.html" . }}
+
+<body>
+  {{ partial "header.html" . }}
+  <div class="container" data-testid="error-container">
+
+    <div class="main-content-section" data-testid="error-content-section">
+    <main id="main-content" data-testid="error-main">
+      <div class="error-page" data-testid="error-page">
+        <h1 class="error-title" data-testid="error-title">404</h1>
+        <p class="error-message" data-testid="error-message">Page not found</p>
+        <p><a href="{{ .Site.LanguagePrefix }}/" class="post-title-link" data-testid="error-home-link">Go Home</a></p>
+        {{ if ne .Site.Params.enableSearch false }}
+        <p><button type="button" class="error-search-btn" data-testid="error-search-btn" onclick="var t=document.getElementById('search-toggle');if(t)t.click()">Search posts (Ctrl+K)</button></p>
+        {{ end }}
+        {{ $recentPosts := where site.RegularPages "Type" "in" site.Params.mainSections | first 5 }}
+        {{ with $recentPosts }}
+        <div class="error-recent-posts" data-testid="error-recent-posts">
+          <p class="error-recent-title" data-testid="error-recent-title">Recent posts</p>
+          <ul data-testid="error-recent-list">
+            {{ range . }}
+            <li><a href="{{ .RelPermalink }}" data-testid="error-recent-link">{{ .Title }}</a></li>
+            {{ end }}
+          </ul>
+        </div>
+        {{ end }}
+      </div>
+    </main>
+
+    {{ partial "footer.html" . }}
+    </div>
+  </div>
+
+  {{ partial "scripts.html" . }}
+</body>
+
+</html>
